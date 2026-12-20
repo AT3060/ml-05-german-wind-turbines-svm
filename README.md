@@ -9,28 +9,51 @@ Part of my chapter-by-chapter ML journey:
 [Ch. 4](https://github.com/AT3060/ml-04-german-power-grid-training-models) ·
 **Ch. 5**
 
-## Tasks
+## Tasks (following the sections of Chapter 5)
 
-| Part | Topic | Task |
+| Part | Chapter section | Task |
 |---|---|---|
 | 1 | Data | Download MaStR wind units with `open-mastr`, keep onshore turbines in operation, clean outliers |
-| 2 | Linear SVM classification | Classify *new generation* turbines (commissioned 2017+, the start of onshore auctions) from rotor diameter and hub height; plot the decision boundary and margin |
-| 3 | Soft margin & scaling | Effect of `C` on margin width; SVM with and without `StandardScaler` |
-| 4 | Nonlinear SVM classification | Predict the manufacturer (Enercon, Vestas, Nordex, Siemens Gamesa, …): polynomial features + `LinearSVC`, polynomial kernel, RBF kernel with `GridSearchCV` |
-| 5 | Computational complexity | Training time of `LinearSVC` vs. kernel `SVC` for growing sample sizes |
+| 2 | Linear SVM classification | Classify *new generation* turbines (commissioned 2017+, the start of onshore auctions) from rotor diameter and hub height; plot decision boundary and margin |
+| 3 | Hard & soft margin, scaling | Why a hard margin fails here, effect of `C`, SVM with and without `StandardScaler` |
+| 4 | Nonlinear SVM classification | Predict the manufacturer: polynomial features + `LinearSVC`, polynomial kernel, RBF similarity features (landmarks), RBF kernel with `GridSearchCV`, honest evaluation with a location-grouped split |
+| 5 | SVM classes & complexity | Training time of `LinearSVC`, `SGDClassifier(loss="hinge")` and kernel `SVC` |
 | 6 | SVM regression | Predict rated power (kW) with `LinearSVR` and `SVR`; effect of ε on support vectors |
-| 7 | Under the hood | Decision function computed by hand; hinge loss of the training points |
+| 7 | Under the hood | Decision function and hinge loss by hand, linear SVM trained with my own gradient descent, kernel SVM prediction from the dual coefficients |
 
 ## Features used
 
 `rotorDiameter`, `hubHeight`, `netCapacity`, `specificPower` (W/m² of swept rotor area), `year` (commissioning), `latitude`, `longitude`.
 
-## Results
+## Results (MaStR data, December 2026)
 
-See the notebook outputs and the plots in [`images/`](images).
+28,892 onshore turbines in operation after cleaning (from 44,570 registered wind units).
+
+| Task | Model | Result |
+|---|---|---|
+| New generation (2017+) | `LinearSVC` (2 features) | accuracy 0.899 |
+| Manufacturer (7 classes) | `LinearSVC` | accuracy 0.534 |
+| | Polynomial features (3) + `LinearSVC` | accuracy 0.681 |
+| | `SVC`, polynomial kernel | accuracy 0.678 |
+| | 500 RBF similarity features + `LinearSVC` | accuracy 0.750 |
+| | `SVC`, RBF kernel, tuned – random split | **accuracy 0.948**, macro F1 0.92 |
+| | `SVC`, RBF kernel – split by 10 km grid cell | 0.802 (with location), **0.883 (without location)** |
+| Rated power (kW) | Baseline (mean) | MAE 1,105 kW |
+| | `LinearSVR` | MAE 331 kW, R² 0.892 |
+| | `SVR`, RBF kernel | **MAE 203 kW, R² 0.951** |
+
+Key observations:
+
+* The linear model relies almost only on **rotor diameter** (weights ≈ [1.01, −0.03] for rotor diameter and hub height).
+* Kernel SVMs are essential for the manufacturer task: each brand builds a fixed set of rotor sizes and power ratings.
+* **Data leakage check:** a random split lets turbines of the same wind farm appear in train and test. Splitting by 10 km grid cells lowers the accuracy from 0.906 to 0.802; dropping latitude/longitude raises it again to 0.883, because the model then has to learn turbine designs instead of memorising wind-farm locations.
+* `SVC` (RBF) training time grew about 3× per doubling of the data; `LinearSVC` and `SGDClassifier` stayed near 0.1 s.
+* Increasing ε in `SVR` from 10 to 500 cut the support vectors from 6,966 to 882, while the MAE rose only from 199 to 280 kW.
+* My own gradient descent on the hinge loss reproduces `LinearSVC(loss="hinge")`, and the kernel SVM's predictions are reproduced by hand from its support vectors.
 
 ![Map and turbine growth](images/01_map_and_growth.png)
 ![Linear SVM boundary](images/02_linear_boundary.png)
+![Confusion matrix – manufacturer](images/04_confusion_matrix_brand.png)
 
 ## How to run
 
