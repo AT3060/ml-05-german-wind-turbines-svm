@@ -1,0 +1,52 @@
+# Support Vector Machines on German Wind Turbines (MaStR)
+
+Mini project for **Chapter 5 – Support Vector Machines** of *Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow* (3rd ed.), built on a real, current German dataset: all onshore wind turbines in operation registered in the **Marktstammdatenregister (MaStR)** of the Bundesnetzagentur.
+
+Part of my chapter-by-chapter ML journey:
+[Ch. 1](https://github.com/AT3060/car-fuel-consumption-prediction---life-satisfaction-prediction) ·
+[Ch. 2](https://github.com/AT3060/ml-02-nrw-land-value-prediction) ·
+[Ch. 3](https://github.com/AT3060/ml-03-road-accident-severity-classification) ·
+[Ch. 4](https://github.com/AT3060/ml-04-german-power-grid-training-models) ·
+**Ch. 5**
+
+## Tasks
+
+| Part | Topic | Task |
+|---|---|---|
+| 1 | Data | Download MaStR wind units with `open-mastr`, keep onshore turbines in operation, clean outliers |
+| 2 | Linear SVM classification | Classify *new generation* turbines (commissioned 2017+, the start of onshore auctions) from rotor diameter and hub height; plot the decision boundary and margin |
+| 3 | Soft margin & scaling | Effect of `C` on margin width; SVM with and without `StandardScaler` |
+| 4 | Nonlinear SVM classification | Predict the manufacturer (Enercon, Vestas, Nordex, Siemens Gamesa, …): polynomial features + `LinearSVC`, polynomial kernel, RBF kernel with `GridSearchCV` |
+| 5 | Computational complexity | Training time of `LinearSVC` vs. kernel `SVC` for growing sample sizes |
+| 6 | SVM regression | Predict rated power (kW) with `LinearSVR` and `SVR`; effect of ε on support vectors |
+| 7 | Under the hood | Decision function computed by hand; hinge loss of the training points |
+
+## Features used
+
+`rotorDiameter`, `hubHeight`, `netCapacity`, `specificPower` (W/m² of swept rotor area), `year` (commissioning), `latitude`, `longitude`.
+
+## Results
+
+See the notebook outputs and the plots in [`images/`](images).
+
+![Map and turbine growth](images/01_map_and_growth.png)
+![Linear SVM boundary](images/02_linear_boundary.png)
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+jupyter notebook 05_wind_turbines_svm.ipynb
+```
+
+The first run downloads the wind part of the MaStR export (a few minutes) and saves the cleaned table to `data/wind_turbines_onshore.csv`. Later runs read that file directly.
+
+## Data and licence
+
+* Source: Marktstammdatenregister, Bundesnetzagentur – [www.marktstammdatenregister.de](https://www.marktstammdatenregister.de)
+* Licence: Datenlizenz Deutschland – Namensnennung – Version 2.0 ([dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0))
+* Downloaded with [open-mastr](https://github.com/OpenEnergyPlatform/open-MaStR); the CSV in `data/` is a cleaned extract.
+
+## Tools
+
+Python · pandas · NumPy · scikit-learn · Matplotlib · Jupyter · open-mastr
