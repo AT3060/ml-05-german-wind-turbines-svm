@@ -36,19 +36,19 @@ Part of my chapter-by-chapter ML journey:
 | | Polynomial features (3) + `LinearSVC` | accuracy 0.681 |
 | | `SVC`, polynomial kernel | accuracy 0.678 |
 | | 500 RBF similarity features + `LinearSVC` | accuracy 0.750 |
-| | `SVC`, RBF kernel, tuned – random split | **accuracy 0.948**, macro F1 0.92 |
-| | `SVC`, RBF kernel – split by 10 km grid cell | 0.802 (with location), **0.883 (without location)** |
+| | `SVC`, RBF kernel, tuned – random split | **accuracy 0.948**, macro F1 0.924 |
+| | `SVC`, RBF kernel – split by 10 km grid cell | 0.802 (with location), **0.892 (without location)** |
 | Rated power (kW) | Baseline (mean) | MAE 1,105 kW |
 | | `LinearSVR` | MAE 331 kW, R² 0.892 |
-| | `SVR`, RBF kernel | **MAE 203 kW, R² 0.951** |
+| | `SVR`, RBF kernel | **MAE 202 kW, R² 0.951** |
 
 Key observations:
 
 * The linear model relies almost only on **rotor diameter** (weights ≈ [1.01, −0.03] for rotor diameter and hub height).
 * Kernel SVMs are essential for the manufacturer task: each brand builds a fixed set of rotor sizes and power ratings.
-* **Data leakage check:** a random split lets turbines of the same wind farm appear in train and test. Splitting by 10 km grid cells lowers the accuracy from 0.906 to 0.802; dropping latitude/longitude raises it again to 0.883, because the model then has to learn turbine designs instead of memorising wind-farm locations.
+* **Data leakage check:** a random split lets turbines of the same wind farm appear in train and test. Splitting by 10 km grid cells lowers the accuracy from 0.905 to 0.802; dropping latitude/longitude raises it again to 0.892, because the model then has to learn turbine designs instead of memorising wind-farm locations.
 * `SVC` (RBF) training time grew about 3× per doubling of the data; `LinearSVC` and `SGDClassifier` stayed near 0.1 s.
-* Increasing ε in `SVR` from 10 to 500 cut the support vectors from 6,966 to 882, while the MAE rose only from 199 to 280 kW.
+* Increasing ε in `SVR` from 10 to 500 cut the support vectors from 6,864 to 895, while the MAE rose only from 199 to 292 kW.
 * My own gradient descent on the hinge loss reproduces `LinearSVC(loss="hinge")`, and the kernel SVM's predictions are reproduced by hand from its support vectors.
 
 ![Map and turbine growth](images/01_map_and_growth.png)
